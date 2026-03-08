@@ -1,0 +1,180 @@
+{{! 栞（Shiori）テストベンチ生成テンプレート }}
+`timescale 1ns / 1ps
+
+module {{module.name}}_tb;
+
+  // ========================================
+  // パラメータ
+  // ========================================
+{{#each module.parameters}}
+  localparam {{name}} = {{fallback default_value 0}};
+{{/each}}
+
+  // ========================================
+  // 信号宣言
+  // ========================================
+{{#each module.ports}}
+{{#ifEq direction "input"}}  {{type}}{{#if width_expr}} {{width_expr}}{{/if}} {{name}};
+{{else}}  wire{{#if width_expr}} {{width_expr}}{{/if}} {{name}};
+{{/ifEq}}
+{{/each}}
+
+  // ========================================
+  // DUTインスタンシエーション
+  // ========================================
+  {{module.name}}{{#ifNonEmpty module.parameters}} #(
+{{#each module.parameters}}    .{{name}}({{name}}){{#unless @last}},{{/unless}}
+{{/each}}
+  ){{/ifNonEmpty}} u_dut (
+{{#each module.ports}}    .{{name}}({{name}}){{#unless @last}},{{/unless}}
+{{/each}}
+  );
+
+  // ========================================
+  // クロック生成
+  // ========================================
+{{#each clocks}}
+  initial {{name}} = 0;
+  always #{{halfPeriod}} {{name}} = ~{{name}};  // {{frequency}}
+{{/each}}
+
+  // ========================================
+  // リセットシーケンス
+  // ========================================
+{{#each resets}}
+  initial begin
+{{#ifEq activeLevel "low"}}    {{name}} = 0;  // assert (active low)
+    #100;
+{{#if isAsync}}    {{name}} = 1;  // deassert
+{{else}}    @(posedge {{../primaryClock}});
+    {{name}} = 1;  // deassert (sync)
+{{/if}}
+{{else}}    {{name}} = 1;  // assert (active high)
+    #100;
+{{#if isAsync}}    {{name}} = 0;  // deassert
+{{else}}    @(posedge {{../primaryClock}});
+    {{name}} = 0;  // deassert (sync)
+{{/if}}
+{{/ifEq}}
+  end
+{{/each}}
+
+{{#ifNonEmpty registerTests}}
+  // ========================================
+  // レジスタアクセスタスク
+  // ========================================
+  task automatic write_reg(input [{{addrWidth}}-1:0] addr, input [{{dataWidth}}-1:0] data);
+    begin
+      $display("[%0t] WRITE addr=0x%h data=0x%h", $time, addr, data);
+      // TODO: プロトコル固有のバスサイクルを実装
+      #10;
+    end
+  endtask
+
+  task automatic read_reg(input [{{addrWidth}}-1:0] addr, output [{{dataWidth}}-1:0] data);
+    begin
+      $display("[%0t] READ  addr=0x%h", $time, addr);
+      // TODO: プロトコル固有のバスサイクルを実装
+      data = 0;
+      #10;
+    end
+  endtask
+
+{{/ifNonEmpty}}
+  // ========================================
+  // メインテストシーケンス
+  // ========================================
+  initial begin
+    $display("========================================");
+    $display(" テストベンチ: {{module.name}}_tb");
+    $display("========================================");
+
+    // リセット解除待ち
+    #200;
+{{#if primaryClock}}    @(posedge {{primaryClock}});
+{{/if}}
+    $display("[%0t] リセット解除完了", $time);
+
+{{#each registerTests}}
+    // --- {{regName}} ({{address}}) ---
+    $display("[%0t] テスト: {{regName}}", $time);
+{{#each fields}}
+{{#ifEq access "RW"}}    // {{name}} ({{range}}): RW - write & read-back verify
+    write_reg({{../address}}, {{testValue}});
+{{/ifEq}}
+{{#ifEq access "RO"}}    // {{name}} ({{range}}): RO - read only
+{{/ifEq}}
+{{#ifEq access "WO"}}    // {{name}} ({{range}}): WO - write only
+    write_reg({{../address}}, {{testValue}});
+{{/ifEq}}
+{{#ifEq access "W1C"}}    // {{name}} ({{range}}): W1C - write 1 to clear
+    write_reg({{../address}}, {{testValue}});
+{{/ifEq}}
+{{/each}}
+
+{{/each}}
+{{#ifNonEmpty expects}}
+    // ========================================
+    // 期待値チェック
+    // ========================================
+{{#each expects}}
+    // @expect {{this}}
+    $display("[%0t] EXPECT: {{esc this}}", $time);
+{{/each}}
+
+{{/ifNonEmpty}}
+    // ========================================
+    // テスト完了
+    // ========================================
+    $display("========================================");
+    $display(" テスト完了");
+    $display("========================================");
+    $finish;
+  end
+
+  // ========================================
+  // ウォッチドッグタイマー
+  // ========================================
+  initial begin
+    #{{watchdogTimeout}};
+    $display("ERROR: ウォッチドッグタイムアウト (%0d ns)", {{watchdogTimeout}});
+    $finish;
+  end
+
+{{#ifNonEmpty asserts}}
+  // ========================================
+  // アサーション
+  // ========================================
+{{#each asserts}}
+  // @assert {{this}}
+  // property p_assert_{{@index}};
+  //   {{this}}
+  // endproperty
+  // assert property (p_assert_{{@index}}) else $error("Assertion failed: {{esc this}}");
+{{/each}}
+
+{{/ifNonEmpty}}
+{{#ifNonEmpty interrupts}}
+  // ========================================
+  // 割り込みモニタ
+  // ========================================
+{{#each interrupts}}
+  always @(posedge {{name}}) begin
+    $display("[%0t] INTERRUPT: {{name}} asserted ({{esc description}})", $time);
+  end
+{{/each}}
+
+{{/ifNonEmpty}}
+{{#ifNonEmpty coverages}}
+  // ========================================
+  // カバレッジ
+  // ========================================
+  // covergroup cg_{{module.name}} @(posedge {{primaryClock}});
+{{#each coverages}}
+  //   coverpoint {{this}};  // @coverage {{this}}
+{{/each}}
+  // endgroup
+  // cg_{{module.name}} cg_inst = new();
+
+{{/ifNonEmpty}}
+endmodule

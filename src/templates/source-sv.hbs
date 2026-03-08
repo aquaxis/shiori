@@ -1,0 +1,119 @@
+{{! 栞（Shiori）SystemVerilogソースコード生成テンプレート }}
+{{#if fileAnnotations.file}}// @file {{fileAnnotations.file}}
+{{/if}}
+{{#if fileAnnotations.license}}// @license {{fileAnnotations.license}}
+{{/if}}
+{{#if module.annotations.module}}// @module {{module.annotations.module}}
+{{/if}}
+{{#if module.annotations.brief}}// @brief {{module.annotations.brief}}
+{{/if}}
+{{#if module.annotations.version}}// @version {{module.annotations.version}}
+{{/if}}
+{{#if module.annotations.author}}// @author {{module.annotations.author}}
+{{/if}}
+{{#if module.annotations.detail}}// @detail
+{{#each (splitLines module.annotations.detail)}}// {{this}}
+{{/each}}
+{{/if}}
+module {{module.name}}{{#ifNonEmpty module.parameters}} #(
+{{#each module.parameters}}    parameter {{name}} = {{fallback default_value 0}}{{#unless @last}},{{/unless}}{{#if annotations.param}}  // @param {{annotations.param}}{{/if}}
+{{/each}}
+){{/ifNonEmpty}}(
+{{#each module.ports}}    {{direction}}{{padDirection direction}} logic{{#if width_expr}} {{width_expr}}{{/if}} {{name}}{{#unless @last}},{{/unless}}{{portComment this}}
+{{/each}}
+);
+
+{{#each module.enums}}
+    // @enum {{fallback annotations.enum name}}
+    typedef enum logic [{{enumWidth this}}-1:0] {
+{{#each members}}        {{name}}{{#if value}} = {{value}}{{/if}}{{#unless @last}},{{/unless}}{{#if annotations.member}}  // @member {{annotations.member}}{{/if}}
+{{/each}}
+    } {{name}}_t;
+
+{{/each}}
+{{#each module.structs}}
+    // @struct {{fallback annotations.struct name}}
+    typedef struct packed {
+{{#each members}}        {{type}}{{#if width}} [{{width}}-1:0]{{/if}} {{name}};{{#if annotations.member}}  // @member {{annotations.member}}{{/if}}
+{{/each}}
+    } {{name}}_t;
+
+{{/each}}
+{{#each module.signals}}
+    {{type}}{{#if width_expr}} {{width_expr}}{{/if}} {{name}};{{signalComment this}}
+{{/each}}
+
+{{#each module.registers}}
+    // @register {{name}}
+{{#if annotations.address}}    // @address {{annotations.address}}
+{{/if}}
+{{#each fields}}    // @field {{range}} {{name}} {{access}} {{description}}
+{{/each}}
+    logic [DATA_WIDTH-1:0] {{lowerCase name}};
+
+{{/each}}
+{{#each module.fsms}}
+    // @fsm states: {{join states ", "}}; init: {{fallback initial_state "IDLE"}}
+    typedef enum logic [{{fsmWidth this}}-1:0] {
+{{#each states}}        {{this}}{{#unless @last}},{{/unless}}
+{{/each}}
+    } {{name}}_t;
+
+    {{name}}_t {{name}}_state, {{name}}_next;
+
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n)
+            {{name}}_state <= {{fallback initial_state "IDLE"}};
+        else
+            {{name}}_state <= {{name}}_next;
+    end
+
+    always_comb begin
+        {{name}}_next = {{name}}_state;
+        case ({{name}}_state)
+{{#each states}}            {{this}}: begin
+                // TODO: {{this}}の遷移ロジック
+            end
+{{/each}}
+            default: {{name}}_next = {{fallback initial_state "IDLE"}};
+        endcase
+    end
+
+{{/each}}
+{{#each module.functions}}
+{{#if annotations.function}}    // @function {{annotations.function}}
+{{/if}}
+{{#if annotations.behavior}}    // @behavior {{annotations.behavior}}
+{{/if}}
+{{#if annotations.timing}}    // @timing {{annotations.timing}}
+{{/if}}
+{{#if annotations.latency}}    // @latency {{annotations.latency}}
+{{/if}}
+    {{fallback bound_block "always_comb"}} begin
+        // TODO: {{fallback annotations.function "機能"}}を実装
+    end
+
+{{/each}}
+{{#ifNonEmpty module.verification.expects}}
+    // --- 検証情報 ---
+{{#each module.verification.expects}}    // @expect {{this}}
+{{/each}}
+
+{{/ifNonEmpty}}
+{{#ifNonEmpty module.verification.asserts}}
+{{#each module.verification.asserts}}    // @assert {{this}}
+{{/each}}
+
+{{/ifNonEmpty}}
+{{#ifNonEmpty module.verification.coverages}}
+{{#each module.verification.coverages}}    // @coverage {{this}}
+{{/each}}
+
+{{/ifNonEmpty}}
+{{#ifNonEmpty module.todos}}
+    // --- TODO ---
+{{#each module.todos}}    // @todo {{this}}
+{{/each}}
+
+{{/ifNonEmpty}}
+endmodule

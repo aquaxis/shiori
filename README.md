@@ -19,18 +19,18 @@
 
 ## 目次
 
-1. [クイックスタート](01-quickstart.md) — インストールから初回実行まで
-2. [修飾子リファレンス](02-annotation-reference.md) — 全50修飾子の構文・用途・記述例
-3. [SystemVerilogガイド](03-systemverilog-guide.md) — SystemVerilogでの記述方法と完全な例
-4. [IRISガイド](04-iris-guide.md) — IRISでの記述方法と完全な例
-5. [CLIリファレンス](05-cli-reference.md) — 全コマンド・オプションの説明
-6. [ベストプラクティス](06-best-practices.md) — 効果的なアノテーションの書き方
-7. [FAQ](07-faq.md) — よくある質問と回答
+1. [クイックスタート](doc/01-quickstart.md) — インストールから初回実行まで
+2. [修飾子リファレンス](doc/02-annotation-reference.md) — 全50修飾子の構文・用途・記述例
+3. [SystemVerilogガイド](doc/03-systemverilog-guide.md) — SystemVerilogでの記述方法と完全な例
+4. [IRISガイド](doc/04-iris-guide.md) — IRISでの記述方法と完全な例
+5. [CLIリファレンス](doc/05-cli-reference.md) — 全コマンド・オプションの説明
+6. [ベストプラクティス](doc/06-best-practices.md) — 効果的なアノテーションの書き方
+7. [FAQ](doc/07-faq.md) — よくある質問と回答
 
 ## Appendix
 
-- [AI向けリファレンス（日本語）](A1-ai-reference-ja.md) — AIが栞を理解するための簡潔なリファレンス
-- [AI Reference (English)](A1-ai-reference-en.md) — Concise reference for AI to understand Shiori
+- [AI向けリファレンス（日本語）](spec/A1-ai-reference-ja.md) — AIが栞を理解するための簡潔なリファレンス
+- [AI Reference (English)](spec/A1-ai-reference-en.md) — Concise reference for AI to understand Shiori
 
 ## 機能一覧
 

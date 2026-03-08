@@ -1,0 +1,248 @@
+{{! 栞（Shiori）モジュール仕様書テンプレート }}
+{{#if file_annotations.file}}
+> **ファイル:** {{esc file_annotations.file}}{{#if file_annotations.license}} | **ライセンス:** {{esc file_annotations.license}}{{/if}}
+
+{{/if}}
+{{#each modules}}
+# {{#if annotations.module}}{{esc annotations.module}}{{else}}{{name}}{{/if}}
+
+{{#if annotations.brief}}
+> {{esc annotations.brief}}
+
+{{/if}}
+| 項目 | 内容 |
+|------|------|
+{{#if annotations.version}}| バージョン | {{esc annotations.version}} |
+{{/if}}{{#if annotations.author}}| 作成者 | {{esc annotations.author}} |
+{{/if}}| ソースファイル | `{{../source.file}}` |
+| モジュール名 | `{{name}}` |
+| 言語 | {{../source.language}} |
+
+{{#if annotations.detail}}
+## 詳細説明
+
+{{{annotations.detail}}}
+
+{{/if}}
+{{#ifNonEmpty parameters}}
+## パラメータ
+
+| 名前 | 種別 | 型 | デフォルト値 | 説明 |
+|------|------|-----|-------------|------|
+{{#each parameters}}
+| `{{name}}` | {{kind}} | {{type}} | {{fallback default_value "-"}} | {{esc annotations.param}} |
+{{/each}}
+
+{{/ifNonEmpty}}
+{{#ifNonEmpty ports}}
+## ポート一覧
+
+| 名前 | 方向 | 型 | ビット幅 | グループ | 説明 |
+|------|------|-----|---------|---------|------|
+{{#each ports}}
+| `{{name}}` | {{direction}} | {{type}} | {{fallback width_expr "-"}} | {{fallback group "-"}} | {{portDesc this}} |
+{{/each}}
+
+{{/ifNonEmpty}}
+{{#ifNonEmpty groups}}
+## グループ
+
+| グループ名 | プロトコル | インターフェース | オフセット | メンバー数 |
+|-----------|-----------|----------------|-----------|-----------|
+{{#each groups}}
+| {{name}} | {{fallback annotations.protocol "-"}} | {{fallback annotations.interface "-"}} | {{fallback annotations.offset "-"}} | {{members.length}} |
+{{/each}}
+
+{{/ifNonEmpty}}
+{{#ifNonEmpty signals}}
+## 内部信号
+
+| 名前 | 型 | ビット幅 | 説明 |
+|------|-----|---------|------|
+{{#each signals}}
+| `{{name}}` | {{type}} | {{fallback width_expr "-"}} | {{esc annotations.signal}} |
+{{/each}}
+
+{{/ifNonEmpty}}
+{{#if (hasTypeDefs enums structs)}}
+## 型定義
+
+{{#each enums}}
+### 列挙型: {{name}}
+
+{{#if annotations.enum}}{{esc annotations.enum}}
+
+{{/if}}
+| メンバー | 値 | 説明 |
+|---------|-----|------|
+{{#each members}}
+| `{{name}}` | {{fallback value "-"}} | {{esc annotations.member}} |
+{{/each}}
+
+{{/each}}
+{{#each structs}}
+### 構造体: {{name}}
+
+{{#if annotations.struct}}{{esc annotations.struct}}
+
+{{/if}}
+| フィールド | 型 | ビット幅 | 説明 |
+|-----------|-----|---------|------|
+{{#each members}}
+| `{{name}}` | {{type}} | {{fallback width "-"}} | {{esc annotations.member}} |
+{{/each}}
+
+{{/each}}
+{{/if}}
+{{#ifNonEmpty registers}}
+## レジスタマップ
+
+{{#each registers}}
+### {{#if annotations.register}}{{esc annotations.register}}{{else}}{{name}}{{/if}}{{#if annotations.address}} (`{{annotations.address}}`){{/if}}
+
+{{#ifNonEmpty fields}}
+| ビット | フィールド | アクセス | 説明 |
+|--------|-----------|---------|------|
+{{#each fields}}
+| {{range}} | {{name}} | {{access}} | {{esc description}} |
+{{/each}}
+
+{{/ifNonEmpty}}
+{{/each}}
+
+{{/ifNonEmpty}}
+{{#ifNonEmpty memories}}
+## メモリマップ
+
+{{#each memories}}
+### {{#if annotations.memory}}{{esc annotations.memory}}{{else}}{{name}}{{/if}}
+
+| 項目 | 内容 |
+|------|------|
+{{#if annotations.address}}| アドレス | `{{annotations.address}}` |
+{{/if}}{{#if annotations.size}}| サイズ | {{esc annotations.size}} |
+{{/if}}{{#if annotations.depth}}| 深度 | {{esc annotations.depth}} |
+{{/if}}{{#if annotations.access}}| アクセス | {{esc annotations.access}} |
+{{/if}}{{#if annotations.endian}}| エンディアン | {{esc annotations.endian}} |
+{{/if}}
+
+{{/each}}
+
+{{/ifNonEmpty}}
+{{#ifNonEmpty functions}}
+## 機能ブロック
+
+{{#each functions}}
+### {{esc annotations.function}}
+
+{{#if annotations.behavior}}- **動作:** {{esc annotations.behavior}}
+{{/if}}{{#if annotations.timing}}- **タイミング:** {{esc annotations.timing}}
+{{/if}}{{#if annotations.latency}}- **レイテンシ:** {{esc annotations.latency}}
+{{/if}}{{#if annotations.throughput}}- **スループット:** {{esc annotations.throughput}}
+{{/if}}{{#if annotations.reset_domain}}- **リセットドメイン:** {{esc annotations.reset_domain}}
+{{/if}}
+
+{{/each}}
+
+{{/ifNonEmpty}}
+{{#ifNonEmpty fsms}}
+## ステートマシン
+
+{{#each fsms}}
+### {{#if annotations.fsm}}{{esc annotations.fsm}}{{else}}{{name}}{{/if}}
+
+```mermaid
+stateDiagram-v2
+{{#if initial_state}}    [*] --> {{initial_state}}
+{{/if}}{{#each states}}    {{this}}
+{{/each}}
+```
+
+{{/each}}
+
+{{/ifNonEmpty}}
+{{#ifNonEmpty scenarios}}
+## シナリオ
+
+{{#each scenarios}}
+### {{esc name}}
+
+{{#if description}}{{esc description}}
+
+{{/if}}
+{{#if steps}}```
+{{steps}}
+```
+
+{{/if}}
+{{/each}}
+
+{{/ifNonEmpty}}
+{{#ifNonEmpty instantiations}}
+## インスタンス階層
+
+| インスタンス名 | モジュール名 |
+|--------------|------------|
+{{#each instantiations}}
+| `{{instance_name}}` | `{{module_name}}` |
+{{/each}}
+
+{{/ifNonEmpty}}
+{{#ifHasVerification verification}}
+## 検証情報
+
+{{#if verification.testbench}}### テストベンチ
+
+{{esc verification.testbench}}
+
+{{/if}}
+{{#ifNonEmpty verification.expects}}
+### 期待値
+
+{{#each verification.expects}}
+- {{esc this}}
+{{/each}}
+
+{{/ifNonEmpty}}
+{{#ifNonEmpty verification.asserts}}
+### アサーション
+
+{{#each verification.asserts}}
+- `{{esc this}}`
+{{/each}}
+
+{{/ifNonEmpty}}
+{{#ifNonEmpty verification.coverages}}
+### カバレッジ
+
+{{#each verification.coverages}}
+- {{esc this}}
+{{/each}}
+
+{{/ifNonEmpty}}
+{{#ifNonEmpty verification.constraints}}
+### 制約
+
+{{#each verification.constraints}}
+- `{{esc this}}`
+{{/each}}
+
+{{/ifNonEmpty}}
+{{/ifHasVerification}}
+{{#ifNonEmpty references}}
+## 参照
+
+{{#each references}}
+- {{esc this}}
+{{/each}}
+
+{{/ifNonEmpty}}
+{{#ifNonEmpty todos}}
+## TODO
+
+{{#each todos}}
+- [ ] {{esc this}}
+{{/each}}
+
+{{/ifNonEmpty}}
+{{/each}}

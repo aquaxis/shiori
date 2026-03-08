@@ -1,0 +1,110 @@
+{{! 栞（Shiori）IRISソースコード生成テンプレート }}
+{{#if fileAnnotations.file}}//! @file {{fileAnnotations.file}}
+{{/if}}
+{{#if fileAnnotations.license}}//! @license {{fileAnnotations.license}}
+{{/if}}
+{{#if module.annotations.module}}/// @module {{module.annotations.module}}
+{{/if}}
+{{#if module.annotations.brief}}/// @brief {{module.annotations.brief}}
+{{/if}}
+{{#if module.annotations.version}}/// @version {{module.annotations.version}}
+{{/if}}
+{{#if module.annotations.author}}/// @author {{module.annotations.author}}
+{{/if}}
+{{#if module.annotations.detail}}/// @detail
+{{#each (splitLines module.annotations.detail)}}/// {{this}}
+{{/each}}
+{{/if}}
+mod {{module.name}}(
+{{#each module.parameters}}    {{name}}: {{fallback type "integer"}} = {{fallback default_value 0}},{{#if annotations.param}}  /// @param {{annotations.param}}{{/if}}
+{{/each}}
+{{#each module.ports}}    {{irisDirection direction}} {{name}}: {{irisType this}},{{irisPortComment this}}
+{{/each}}
+) {
+{{#each module.enums}}
+    /// @enum {{fallback annotations.enum name}}
+    enum {{name}} {
+{{#each members}}        {{name}}{{#if value}} = {{value}}{{/if}},{{#if annotations.member}}  /// @member {{annotations.member}}{{/if}}
+{{/each}}
+    }
+
+{{/each}}
+{{#each module.structs}}
+    /// @struct {{fallback annotations.struct name}}
+    struct {{name}} {
+{{#each members}}        {{name}}: {{irisFieldType this}},{{#if annotations.member}}  /// @member {{annotations.member}}{{/if}}
+{{/each}}
+    }
+
+{{/each}}
+{{#each module.signals}}
+    let {{name}}: {{irisSignalType this}};{{irisSignalComment this}}
+{{/each}}
+
+{{#each module.registers}}
+    /// @register {{name}}
+{{#if annotations.address}}    /// @address {{annotations.address}}
+{{/if}}
+{{#each fields}}    /// @field {{range}} {{name}} {{access}} {{description}}
+{{/each}}
+    let {{lowerCase name}}: bit<DATA_WIDTH>;
+
+{{/each}}
+{{#each module.fsms}}
+    /// @fsm states: {{join states ", "}}; init: {{fallback initial_state "IDLE"}}
+    enum {{name}}_state_t {
+{{#each states}}        {{this}},
+{{/each}}
+    }
+
+    let {{name}}_state: {{name}}_state_t;
+
+    sync(clk) {
+        if (!rst_n) {
+            {{name}}_state = {{name}}_state_t::{{fallback initial_state "IDLE"}};
+        } else {
+            case ({{name}}_state) {
+{{#each states}}                {{../name}}_state_t::{{this}} => {
+                    // TODO: {{this}}の遷移ロジック
+                }
+{{/each}}
+            }
+        }
+    }
+
+{{/each}}
+{{#each module.functions}}
+{{#if annotations.function}}    /// @function {{annotations.function}}
+{{/if}}
+{{#if annotations.behavior}}    /// @behavior {{annotations.behavior}}
+{{/if}}
+{{#if annotations.latency}}    /// @latency {{annotations.latency}}
+{{/if}}
+    {{irisFuncBlock bound_block}} {
+        // TODO: {{fallback annotations.function "機能"}}を実装
+    }
+
+{{/each}}
+{{#ifNonEmpty module.verification.expects}}
+    // --- 検証情報 ---
+{{#each module.verification.expects}}    /// @expect {{this}}
+{{/each}}
+
+{{/ifNonEmpty}}
+{{#ifNonEmpty module.verification.asserts}}
+{{#each module.verification.asserts}}    /// @assert {{this}}
+{{/each}}
+
+{{/ifNonEmpty}}
+{{#ifNonEmpty module.verification.coverages}}
+{{#each module.verification.coverages}}    /// @coverage {{this}}
+{{/each}}
+
+{{/ifNonEmpty}}
+{{#ifNonEmpty module.todos}}
+    // --- TODO ---
+{{#each module.todos}}    /// @todo {{this}}
+{{/each}}
+
+{{/ifNonEmpty}}
+}

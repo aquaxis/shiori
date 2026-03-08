@@ -1,0 +1,57 @@
+//! @file New Modifiers テストファイル
+//! @license MIT
+
+/// @module New Modifiers Test
+/// @brief 新規修飾子のテストモジュール
+/// @version 1.0.0
+/// @author Test
+mod new_modifiers_test #(
+    ADDR_WIDTH: int = 8  // @param アドレス幅
+)(
+    in  clk: clock,       // @clock 100MHz
+    in  rst_n: reset,     // @reset active_low, async
+
+    // @group SENSOR_IF
+    // @interface sensor-bus master
+    // @offset 0x1000
+    // @protocol SPI
+    in  spi_miso: bit,    // @port MISO入力
+    out spi_mosi: bit,    // @port MOSI出力
+    // @endgroup
+
+    /// @port 割り込み出力
+    /// @interrupt edge_triggered タイマー割り込み
+    out irq_out: bit,
+
+    /// @port CDC入力データ
+    /// @domain clk_fast
+    /// @cdc async_fifo
+    in  cdc_data_in: bit<8>
+) {
+    /// @signal CDC同期信号
+    /// @domain clk
+    /// @cdc double_ff
+    let cdc_sync: bit<8>;
+
+    // @memory Instruction Memory
+    // @address 0x0000
+    // @size 4096
+    // @depth 1024
+    // @access RO
+    // @endian little
+
+    // @memory Data Memory
+    // @address 0x1000
+    // @size 8192
+    // @depth 2048
+    // @access RW
+    // @endian big
+
+    // @function タイマー処理
+    // @behavior 1msごとにカウントアップ
+    // @reset_domain rst_n
+
+    // @register TIMER_CTRL
+    // @address 0x00
+    // @field [0] ENABLE RW タイマー有効化
+}
