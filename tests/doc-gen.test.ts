@@ -183,7 +183,7 @@ describe("doc-gen ポート", () => {
         width: null,
         width_expr: null,
         group: null,
-        annotations: { port: null, clock: "100MHz", reset: null, domain: null },
+        annotations: { port: null, clock: "100MHz", reset: null, domain: null, cdc: null, interrupt: null, values: [] },
         location: { line: 1, column: 0 },
       },
       {
@@ -193,7 +193,7 @@ describe("doc-gen ポート", () => {
         width: "8",
         width_expr: "[7:0]",
         group: "DATA",
-        annotations: { port: "入力データ", clock: null, reset: null, domain: null },
+        annotations: { port: "入力データ", clock: null, reset: null, domain: null, cdc: null, interrupt: null, values: [] },
         location: { line: 2, column: 0 },
       },
     ];
@@ -218,7 +218,7 @@ describe("doc-gen ポート", () => {
         width: null,
         width_expr: null,
         group: null,
-        annotations: { port: null, clock: null, reset: "active_low, async", domain: null, cdc: null, interrupt: null },
+        annotations: { port: null, clock: null, reset: "active_low, async", domain: null, cdc: null, interrupt: null, values: [] },
         location: { line: 1, column: 0 },
       },
     ];
@@ -242,7 +242,7 @@ describe("doc-gen 信号", () => {
         type: "logic",
         width: "3",
         width_expr: "[2:0]",
-        annotations: { signal: "状態レジスタ", width: null, range: null, default: null, domain: null, cdc: null },
+        annotations: { signal: "状態レジスタ", width: null, range: null, default: null, domain: null, cdc: null, values: [] },
         location: { line: 1, column: 0 },
       },
     ];
@@ -328,8 +328,8 @@ describe("doc-gen レジスタマップ", () => {
         name: "CTRL_REG",
         annotations: { register: "CTRL_REG", address: "0x00" },
         fields: [
-          { range: "[0]", name: "ENABLE", access: "RW", description: "モジュール有効化" },
-          { range: "[1]", name: "IRQ_EN", access: "RW", description: "割り込み有効化" },
+          { range: "[0]", name: "ENABLE", access: "RW", description: "モジュール有効化", values: [] },
+          { range: "[1]", name: "IRQ_EN", access: "RW", description: "割り込み有効化", values: [] },
         ],
         bound_signal: "ctrl_reg",
         location: { line: 1, column: 0 },
@@ -489,7 +489,7 @@ describe("doc-gen CDC/割り込みポート", () => {
         width: null,
         width_expr: null,
         group: null,
-        annotations: { port: null, clock: null, reset: null, domain: null, cdc: null, interrupt: "edge_triggered タイマー割り込み" },
+        annotations: { port: null, clock: null, reset: null, domain: null, cdc: null, interrupt: "edge_triggered タイマー割り込み", values: [] },
         location: { line: 1, column: 0 },
       },
     ];
@@ -509,7 +509,7 @@ describe("doc-gen CDC/割り込みポート", () => {
         width: "8",
         width_expr: "[7:0]",
         group: null,
-        annotations: { port: "CDC入力", clock: null, reset: null, domain: "clk_fast", cdc: "async_fifo", interrupt: null },
+        annotations: { port: "CDC入力", clock: null, reset: null, domain: "clk_fast", cdc: "async_fifo", interrupt: null, values: [] },
         location: { line: 1, column: 0 },
       },
     ];

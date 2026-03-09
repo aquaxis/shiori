@@ -20,6 +20,11 @@ export interface FileAnnotations {
   license: string | null;
 }
 
+export interface ValueDescription {
+  value: string;
+  description: string;
+}
+
 export interface PortAnnotations {
   port: string | null;
   clock: string | null;
@@ -27,6 +32,7 @@ export interface PortAnnotations {
   domain: string | null;
   cdc: string | null;
   interrupt: string | null;
+  values: ValueDescription[];
 }
 
 export interface SignalAnnotations {
@@ -36,6 +42,7 @@ export interface SignalAnnotations {
   default: string | null;
   domain: string | null;
   cdc: string | null;
+  values: ValueDescription[];
 }
 
 export interface ParamAnnotations {
@@ -90,6 +97,7 @@ export interface RegisterField {
   name: string;
   access: string;
   description: string;
+  values: ValueDescription[];
 }
 
 export interface Register {
@@ -176,8 +184,11 @@ export interface MemoryAnnotations {
   address: string | null;
   size: string | null;
   depth: string | null;
+  width: string | null;
+  addr_unit: string | null;
   access: string | null;
   endian: string | null;
+  domain: string | null;
 }
 
 export interface MemoryBlock {

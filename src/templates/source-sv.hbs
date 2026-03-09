@@ -48,8 +48,31 @@ module {{module.name}}{{#ifNonEmpty module.parameters}} #(
 {{#if annotations.address}}    // @address {{annotations.address}}
 {{/if}}
 {{#each fields}}    // @field {{range}} {{name}} {{access}} {{description}}
+{{#each values}}    // @value {{value}} {{description}}
+{{/each}}
 {{/each}}
     logic [DATA_WIDTH-1:0] {{lowerCase name}};
+
+{{/each}}
+{{#each module.memories}}
+    // @memory {{name}}
+{{#if annotations.address}}    // @address {{annotations.address}}
+{{/if}}
+{{#if annotations.size}}    // @size {{annotations.size}}
+{{/if}}
+{{#if annotations.depth}}    // @depth {{annotations.depth}}
+{{/if}}
+{{#if annotations.width}}    // @width {{annotations.width}}
+{{/if}}
+{{#if annotations.addr_unit}}    // @addr_unit {{annotations.addr_unit}}
+{{/if}}
+{{#if annotations.access}}    // @access {{annotations.access}}
+{{/if}}
+{{#if annotations.endian}}    // @endian {{annotations.endian}}
+{{/if}}
+{{#if annotations.domain}}    // @domain {{annotations.domain}}
+{{/if}}
+    logic [{{fallback annotations.width "DATA_WIDTH"}}-1:0] {{lowerCase name}} [0:{{fallback annotations.depth "1024"}}-1];
 
 {{/each}}
 {{#each module.fsms}}

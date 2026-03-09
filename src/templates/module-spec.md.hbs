@@ -41,6 +41,17 @@
 |------|------|-----|---------|---------|------|
 {{#each ports}}
 | `{{name}}` | {{direction}} | {{type}} | {{fallback width_expr "-"}} | {{fallback group "-"}} | {{portDesc this}} |
+{{#ifNonEmpty annotations.values}}
+
+**`{{name}}` の値定義:**
+
+| 値 | 説明 |
+|-----|------|
+{{#each annotations.values}}
+| `{{value}}` | {{esc description}} |
+{{/each}}
+
+{{/ifNonEmpty}}
 {{/each}}
 
 {{/ifNonEmpty}}
@@ -61,6 +72,17 @@
 |------|-----|---------|------|
 {{#each signals}}
 | `{{name}}` | {{type}} | {{fallback width_expr "-"}} | {{esc annotations.signal}} |
+{{#ifNonEmpty annotations.values}}
+
+**`{{name}}` の値定義:**
+
+| 値 | 説明 |
+|-----|------|
+{{#each annotations.values}}
+| `{{value}}` | {{esc description}} |
+{{/each}}
+
+{{/ifNonEmpty}}
 {{/each}}
 
 {{/ifNonEmpty}}
@@ -105,6 +127,17 @@
 |--------|-----------|---------|------|
 {{#each fields}}
 | {{range}} | {{name}} | {{access}} | {{esc description}} |
+{{#ifNonEmpty values}}
+
+**{{name}} の値定義:**
+
+| 値 | 説明 |
+|-----|------|
+{{#each values}}
+| `{{value}}` | {{esc description}} |
+{{/each}}
+
+{{/ifNonEmpty}}
 {{/each}}
 
 {{/ifNonEmpty}}
@@ -122,8 +155,11 @@
 {{#if annotations.address}}| アドレス | `{{annotations.address}}` |
 {{/if}}{{#if annotations.size}}| サイズ | {{esc annotations.size}} |
 {{/if}}{{#if annotations.depth}}| 深度 | {{esc annotations.depth}} |
+{{/if}}{{#if annotations.width}}| データ幅 | {{esc annotations.width}} bit |
+{{/if}}{{#if annotations.addr_unit}}| アドレス単位 | {{esc annotations.addr_unit}} |
 {{/if}}{{#if annotations.access}}| アクセス | {{esc annotations.access}} |
 {{/if}}{{#if annotations.endian}}| エンディアン | {{esc annotations.endian}} |
+{{/if}}{{#if annotations.domain}}| クロックドメイン | {{esc annotations.domain}} |
 {{/if}}
 
 {{/each}}

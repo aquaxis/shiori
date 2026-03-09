@@ -87,6 +87,62 @@ describe("parseAnnotations", () => {
     const result = parseAnnotations([]);
     expect(result).toHaveLength(0);
   });
+
+  it("1行に複数の修飾子を記述できる", () => {
+    const result = parseAnnotations([
+      { text: "@port CDC入力データ @domain clk_fast @cdc async_fifo", line: 5 },
+    ]);
+    expect(result).toHaveLength(3);
+    expect(result[0]).toEqual({ modifier: "port", argument: "CDC入力データ", line: 5 });
+    expect(result[1]).toEqual({ modifier: "domain", argument: "clk_fast", line: 5 });
+    expect(result[2]).toEqual({ modifier: "cdc", argument: "async_fifo", line: 5 });
+  });
+
+  it("1行複数修飾子で引数なしの修飾子も扱える", () => {
+    const result = parseAnnotations([
+      { text: "@port データ @endgroup", line: 10 },
+    ]);
+    expect(result).toHaveLength(2);
+    expect(result[0]).toEqual({ modifier: "port", argument: "データ", line: 10 });
+    expect(result[1]).toEqual({ modifier: "endgroup", argument: "", line: 10 });
+  });
+
+  it("1行複数修飾子で@clock + @resetを扱える", () => {
+    const result = parseAnnotations([
+      { text: "@clock 100MHz @domain sys_clk", line: 3 },
+    ]);
+    expect(result).toHaveLength(2);
+    expect(result[0]).toEqual({ modifier: "clock", argument: "100MHz", line: 3 });
+    expect(result[1]).toEqual({ modifier: "domain", argument: "sys_clk", line: 3 });
+  });
+
+  it("未知の修飾子名は分割バウンダリにならない", () => {
+    const result = parseAnnotations([
+      { text: "@port データの@unknown部分を含む説明", line: 1 },
+    ]);
+    expect(result).toHaveLength(1);
+    expect(result[0].modifier).toBe("port");
+    expect(result[0].argument).toBe("データの@unknown部分を含む説明");
+  });
+
+  it("修飾子名の部分一致では分割しない", () => {
+    const result = parseAnnotations([
+      { text: "@port @portableデバイス", line: 1 },
+    ]);
+    // @portable は KNOWN_MODIFIERS に含まれないので分割しない
+    expect(result).toHaveLength(1);
+    expect(result[0].modifier).toBe("port");
+    expect(result[0].argument).toBe("@portableデバイス");
+  });
+
+  it("単一修飾子の行は従来通り動作する", () => {
+    const result = parseAnnotations([
+      { text: "@module AXI-Lite Slave Controller", line: 1 },
+    ]);
+    expect(result).toHaveLength(1);
+    expect(result[0].modifier).toBe("module");
+    expect(result[0].argument).toBe("AXI-Lite Slave Controller");
+  });
 });
 
 describe("parseFieldAnnotation", () => {
@@ -172,6 +228,9 @@ describe("KNOWN_MODIFIERS", () => {
       "register", "address", "field", "access",
       "testbench", "expect", "assert", "coverage", "constraint",
       "group", "endgroup", "ref", "see", "todo",
+      "memory", "size", "depth", "offset", "endian", "addr_unit",
+      "interface", "cdc", "interrupt", "reset_domain",
+      "value",
     ];
     for (const mod of expected) {
       expect(KNOWN_MODIFIERS.has(mod)).toBe(true);

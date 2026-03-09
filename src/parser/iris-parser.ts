@@ -31,6 +31,7 @@ import type {
   FunctionAnnotations,
   Location,
   Instantiation,
+  ValueDescription,
 } from "../ir/types.js";
 import { SHIORI_VERSION } from "../ir/types.js";
 import {
@@ -673,6 +674,7 @@ function extractPortsAndGroups(
       domain: null,
       cdc: null,
       interrupt: null,
+      values: [],
     };
 
     const inlineAnns = inlineMap.get(line) ?? [];
@@ -697,6 +699,11 @@ function extractPortsAndGroups(
         case "interrupt":
           portAnnotations.interrupt = ann.argument;
           break;
+        case "value": {
+          const vd = parseValueAnnotation(ann.argument);
+          if (vd) portAnnotations.values.push(vd);
+          break;
+        }
       }
     }
 
@@ -799,6 +806,7 @@ function extractSignals(
       default: null,
       domain: null,
       cdc: null,
+      values: [],
     };
 
     const inlineAnns = inlineMap.get(line) ?? [];
@@ -823,6 +831,11 @@ function extractSignals(
         case "cdc":
           annotations.cdc = ann.argument;
           break;
+        case "value": {
+          const vd = parseValueAnnotation(ann.argument);
+          if (vd) annotations.values.push(vd);
+          break;
+        }
       }
     }
 
@@ -854,9 +867,12 @@ function extractRegisters(
     if (block.startLine < moduleStartLine || block.endLine > moduleEndLine) continue;
 
     let currentReg: Register | null = null;
+    let lastField: { range: string; name: string; access: string; description: string; values: ValueDescription[] } | null = null;
 
     for (const ann of block.annotations) {
       if (ann.modifier === "register") {
+        if (lastField && currentReg) currentReg.fields.push(lastField);
+        lastField = null;
         if (currentReg) registers.push(currentReg);
         currentReg = {
           name: ann.argument,
@@ -869,12 +885,17 @@ function extractRegisters(
         if (ann.modifier === "address") {
           currentReg.annotations.address = ann.argument;
         } else if (ann.modifier === "field") {
-          const field = parseFieldAnnotation(ann.argument);
-          if (field) currentReg.fields.push(field);
+          if (lastField) currentReg.fields.push(lastField);
+          const parsed = parseFieldAnnotation(ann.argument);
+          lastField = parsed ? { ...parsed, values: [] } : null;
+        } else if (ann.modifier === "value" && lastField) {
+          const vd = parseValueAnnotation(ann.argument);
+          if (vd) lastField.values.push(vd);
         }
       }
     }
 
+    if (lastField && currentReg) currentReg.fields.push(lastField);
     if (currentReg) registers.push(currentReg);
   }
 
@@ -1097,8 +1118,11 @@ function extractMemories(
             address: null,
             size: null,
             depth: null,
+            width: null,
+            addr_unit: null,
             access: null,
             endian: null,
+            domain: null,
           },
           bound_signal: null,
           location: { line: ann.line, column: 0 },
@@ -1107,8 +1131,11 @@ function extractMemories(
         if (ann.modifier === "address") currentMem.annotations.address = ann.argument;
         else if (ann.modifier === "size") currentMem.annotations.size = ann.argument;
         else if (ann.modifier === "depth") currentMem.annotations.depth = ann.argument;
+        else if (ann.modifier === "width") currentMem.annotations.width = ann.argument;
+        else if (ann.modifier === "addr_unit") currentMem.annotations.addr_unit = ann.argument;
         else if (ann.modifier === "access") currentMem.annotations.access = ann.argument;
         else if (ann.modifier === "endian") currentMem.annotations.endian = ann.argument;
+        else if (ann.modifier === "domain") currentMem.annotations.domain = ann.argument;
       }
     }
 
@@ -1224,4 +1251,21 @@ function extractTodos(
     }
   }
   return todos;
+}
+
+// ============================================================
+// @value パース
+// ============================================================
+
+/**
+ * @valueアノテーションの引数をパースする
+ * 形式: @value <value_expr> <description>
+ */
+function parseValueAnnotation(argument: string): ValueDescription | null {
+  const match = argument.match(/^(\S+)\s+(.+)$/);
+  if (!match) return null;
+  return {
+    value: match[1],
+    description: match[2].trim(),
+  };
 }

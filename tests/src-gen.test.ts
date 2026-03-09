@@ -35,6 +35,7 @@ function createEmptyModule(name: string): Module {
     ports: [],
     signals: [],
     registers: [],
+    memories: [],
     functions: [],
     enums: [],
     structs: [],
@@ -120,19 +121,19 @@ describe("src-gen SV: アノテーション挿入", () => {
       {
         name: "clk", direction: "input", type: "logic",
         width: null, width_expr: null, group: null,
-        annotations: { port: null, clock: "100MHz", reset: null, domain: null },
+        annotations: { port: null, clock: "100MHz", reset: null, domain: null, cdc: null, interrupt: null, values: [] },
         location: { line: 1, column: 0 },
       },
       {
         name: "rst_n", direction: "input", type: "logic",
         width: null, width_expr: null, group: null,
-        annotations: { port: null, clock: null, reset: "active_low, async", domain: null },
+        annotations: { port: null, clock: null, reset: "active_low, async", domain: null, cdc: null, interrupt: null, values: [] },
         location: { line: 2, column: 0 },
       },
       {
         name: "data_in", direction: "input", type: "logic",
         width: "8", width_expr: "[7:0]", group: null,
-        annotations: { port: "入力データ", clock: null, reset: null, domain: null },
+        annotations: { port: "入力データ", clock: null, reset: null, domain: null, cdc: null, interrupt: null, values: [] },
         location: { line: 3, column: 0 },
       },
     ];
@@ -160,7 +161,7 @@ describe("src-gen SV: パラメータとポート", () => {
     mod.ports = [{
       name: "data", direction: "input", type: "logic",
       width: "8", width_expr: "[7:0]", group: null,
-      annotations: { port: "データ", clock: null, reset: null, domain: null },
+      annotations: { port: "データ", clock: null, reset: null, domain: null, cdc: null, interrupt: null, values: [] },
       location: { line: 2, column: 0 },
     }];
     const ir = createMinimalIR([mod]);
@@ -183,8 +184,8 @@ describe("src-gen SV: レジスタ", () => {
       name: "CTRL_REG",
       annotations: { register: "CTRL_REG", address: "0x00" },
       fields: [
-        { range: "[0]", name: "ENABLE", access: "RW", description: "有効化" },
-        { range: "[1]", name: "IRQ_EN", access: "RW", description: "割り込み有効化" },
+        { range: "[0]", name: "ENABLE", access: "RW", description: "有効化", values: [] },
+        { range: "[1]", name: "IRQ_EN", access: "RW", description: "割り込み有効化", values: [] },
       ],
       bound_signal: null,
       location: { line: 1, column: 0 },
@@ -293,19 +294,19 @@ describe("src-gen IRIS: 基本出力", () => {
       {
         name: "clk", direction: "input", type: "logic",
         width: null, width_expr: null, group: null,
-        annotations: { port: null, clock: "100MHz", reset: null, domain: null },
+        annotations: { port: null, clock: "100MHz", reset: null, domain: null, cdc: null, interrupt: null, values: [] },
         location: { line: 1, column: 0 },
       },
       {
         name: "data", direction: "input", type: "logic",
         width: "8", width_expr: "[7:0]", group: null,
-        annotations: { port: "データ", clock: null, reset: null, domain: null },
+        annotations: { port: "データ", clock: null, reset: null, domain: null, cdc: null, interrupt: null, values: [] },
         location: { line: 2, column: 0 },
       },
       {
         name: "result", direction: "output", type: "logic",
         width: null, width_expr: null, group: null,
-        annotations: { port: "結果", clock: null, reset: null, domain: null },
+        annotations: { port: "結果", clock: null, reset: null, domain: null, cdc: null, interrupt: null, values: [] },
         location: { line: 3, column: 0 },
       },
     ];
@@ -324,7 +325,7 @@ describe("src-gen IRIS: 基本出力", () => {
     mod.registers = [{
       name: "CTRL_REG",
       annotations: { register: "CTRL_REG", address: "0x00" },
-      fields: [{ range: "[0]", name: "ENABLE", access: "RW", description: "有効化" }],
+      fields: [{ range: "[0]", name: "ENABLE", access: "RW", description: "有効化", values: [] }],
       bound_signal: null,
       location: { line: 1, column: 0 },
     }];

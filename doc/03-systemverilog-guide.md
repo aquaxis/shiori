@@ -175,6 +175,23 @@ module axi_lite_slave #(
 endmodule
 ```
 
+## 1行複数修飾子
+
+1行のコメント内に複数の修飾子をスペース区切りで記述できます。関連する修飾子をまとめて書くことで、記述を簡潔にできます。
+
+```systemverilog
+// @port CDC入力データ @domain clk_fast @cdc async_fifo
+input logic [7:0] cdc_data_in;
+
+// @clock 100MHz @domain sys_clk
+input logic clk;
+
+// @port データ出力 @endgroup
+output logic [7:0] data_out;
+```
+
+既知の修飾子名のみが分割バウンダリとなります。未知の `@xxx` は前の修飾子の引数の一部として扱われます。
+
 ## アノテーション配置のルール
 
 ### モジュール宣言
@@ -223,16 +240,38 @@ module my_module #(
 logic [31:0] status_reg;
 ```
 
+### 値の意味記述
+
+`@value` を使うと、ポート・信号・レジスタフィールドの特定の値に意味を付与できます。`@enum` + `@member` による型定義が不要な場合に便利です。
+
+```systemverilog
+// @port ステータス出力
+// @value 0x00 正常
+// @value 0x01 ビジー
+// @value 0xFF エラー
+output logic [7:0] status;
+
+// @register CTRL_REG
+// @address 0x00
+// @field [0] ENABLE RW タイマー有効化
+// @value 0 タイマー停止
+// @value 1 タイマー動作中
+logic [31:0] ctrl_reg;
+```
+
 ### メモリブロック
 
-`@memory` → `@address` → `@size`/`@depth` の順序で記述します。RAM, ROM, FIFO等のまとまったメモリ空間を定義します。
+`@memory` → `@address` → `@size`/`@depth` の順序で記述します。RAM, ROM, FIFO等のまとまったメモリ空間を定義します。`@width`でデータバス幅、`@addr_unit`でアドレッシング粒度、`@domain`でクロックドメインを指定できます。
 
 ```systemverilog
 // @memory BUFFER_RAM
 // @address 0x4000
 // @size 16KB
 // @depth 4096
+// @width 32
+// @addr_unit 8bit
 // @access RW
+// @domain clk_sys
 // @detail 内部データの一時保存用SRAMエリア
 logic [31:0] ram_data [0:4095];
 ```

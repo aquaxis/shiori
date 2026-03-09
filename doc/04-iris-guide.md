@@ -184,6 +184,20 @@ mod axi_lite_slave #(
 }
 ```
 
+## 1行複数修飾子
+
+1行のコメント内に複数の修飾子をスペース区切りで記述できます。
+
+```
+/// @port CDC入力データ @domain clk_fast @cdc async_fifo
+in cdc_data_in: bit<8>,
+
+/// @clock 100MHz @domain sys_clk
+in clk: clock,
+```
+
+既知の修飾子名のみが分割バウンダリとなります。未知の `@xxx` は前の修飾子の引数の一部として扱われます。
+
 ## IRIS固有の注意点
 
 ### クロック・リセットの型
@@ -213,6 +227,18 @@ IRISでは内部信号を `let` で宣言します。
 let count: bit<8>;
 ```
 
+### 値の意味記述
+
+`@value` を使うと、ポート・信号・レジスタフィールドの特定の値に意味を付与できます。`@enum` + `@member` による型定義が不要な場合に便利です。
+
+```
+/// @port ステータス出力
+/// @value 0x00 正常
+/// @value 0x01 ビジー
+/// @value 0xFF エラー
+out status: bit<8>,
+```
+
 ### パラメータ構文
 
 IRISのパラメータは `名前: 型 = 値` の形式です。
@@ -226,14 +252,17 @@ mod my_module #(
 
 ### メモリブロック
 
-IRISでもメモリブロックを `@memory` で定義できます。
+IRISでもメモリブロックを `@memory` で定義できます。`@width`でデータバス幅、`@addr_unit`でアドレッシング粒度、`@domain`でクロックドメインを指定できます。
 
 ```
 /// @memory BUFFER_RAM
 /// @address 0x4000
 /// @size 16KB
 /// @depth 4096
+/// @width 32
+/// @addr_unit 8bit
 /// @access RW
+/// @domain clk_sys
 /// @detail 内部データの一時保存用SRAMエリア
 let ram_data: bit<32>[4096];
 ```

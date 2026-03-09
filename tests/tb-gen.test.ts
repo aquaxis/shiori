@@ -35,6 +35,7 @@ function createEmptyModule(name: string): Module {
     ports: [],
     signals: [],
     registers: [],
+    memories: [],
     functions: [],
     enums: [],
     structs: [],
@@ -145,7 +146,7 @@ describe("tb-gen: クロック生成", () => {
       width: null,
       width_expr: null,
       group: null,
-      annotations: { port: null, clock: "100MHz システムクロック", reset: null, domain: null },
+      annotations: { port: null, clock: "100MHz システムクロック", reset: null, domain: null, cdc: null, interrupt: null, values: [] },
       location: { line: 1, column: 0 },
     }];
     const ir = createMinimalIR([mod]);
@@ -166,7 +167,7 @@ describe("tb-gen: クロック生成", () => {
         width: null,
         width_expr: null,
         group: null,
-        annotations: { port: null, clock: "200MHz", reset: null, domain: null },
+        annotations: { port: null, clock: "200MHz", reset: null, domain: null, cdc: null, interrupt: null, values: [] },
         location: { line: 1, column: 0 },
       },
       {
@@ -176,7 +177,7 @@ describe("tb-gen: クロック生成", () => {
         width: null,
         width_expr: null,
         group: null,
-        annotations: { port: null, clock: "50MHz", reset: null, domain: null },
+        annotations: { port: null, clock: "50MHz", reset: null, domain: null, cdc: null, interrupt: null, values: [] },
         location: { line: 2, column: 0 },
       },
     ];
@@ -202,7 +203,7 @@ describe("tb-gen: リセットシーケンス", () => {
       width: null,
       width_expr: null,
       group: null,
-      annotations: { port: null, clock: null, reset: "active_low, async", domain: null },
+      annotations: { port: null, clock: null, reset: "active_low, async", domain: null, cdc: null, interrupt: null, values: [] },
       location: { line: 1, column: 0 },
     }];
     const ir = createMinimalIR([mod]);
@@ -222,7 +223,7 @@ describe("tb-gen: リセットシーケンス", () => {
         width: null,
         width_expr: null,
         group: null,
-        annotations: { port: null, clock: "100MHz", reset: null, domain: null },
+        annotations: { port: null, clock: "100MHz", reset: null, domain: null, cdc: null, interrupt: null, values: [] },
         location: { line: 1, column: 0 },
       },
       {
@@ -232,7 +233,7 @@ describe("tb-gen: リセットシーケンス", () => {
         width: null,
         width_expr: null,
         group: null,
-        annotations: { port: null, clock: null, reset: "active_high, sync", domain: null },
+        annotations: { port: null, clock: null, reset: "active_high, sync", domain: null, cdc: null, interrupt: null, values: [] },
         location: { line: 2, column: 0 },
       },
     ];
@@ -255,7 +256,7 @@ describe("tb-gen: レジスタテスト", () => {
       name: "CTRL_REG",
       annotations: { register: "CTRL_REG", address: "0x00" },
       fields: [
-        { range: "[0]", name: "ENABLE", access: "RW", description: "有効化" },
+        { range: "[0]", name: "ENABLE", access: "RW", description: "有効化", values: [] },
       ],
       bound_signal: null,
       location: { line: 1, column: 0 },
@@ -284,7 +285,7 @@ describe("tb-gen: レジスタテスト", () => {
       name: "DATA_REG",
       annotations: { register: "DATA_REG", address: "0x08" },
       fields: [
-        { range: "[31:0]", name: "DATA", access: "RW", description: "データ" },
+        { range: "[31:0]", name: "DATA", access: "RW", description: "データ", values: [] },
       ],
       bound_signal: null,
       location: { line: 1, column: 0 },
@@ -301,7 +302,7 @@ describe("tb-gen: レジスタテスト", () => {
       name: "WIDE_REG",
       annotations: { register: "WIDE_REG", address: "0x10" },
       fields: [
-        { range: "[31:0]", name: "FULL", access: "RW", description: "32ビット全幅" },
+        { range: "[31:0]", name: "FULL", access: "RW", description: "32ビット全幅", values: [] },
       ],
       bound_signal: null,
       location: { line: 1, column: 0 },
@@ -321,7 +322,7 @@ describe("tb-gen: レジスタテスト", () => {
       name: "STATUS_REG",
       annotations: { register: "STATUS_REG", address: "0x04" },
       fields: [
-        { range: "[0]", name: "BUSY", access: "RO", description: "処理中" },
+        { range: "[0]", name: "BUSY", access: "RO", description: "処理中", values: [] },
       ],
       bound_signal: null,
       location: { line: 1, column: 0 },
@@ -358,7 +359,7 @@ describe("tb-gen: DUTインスタンシエーション", () => {
         width: "8",
         width_expr: "[7:0]",
         group: null,
-        annotations: { port: "入力データ", clock: null, reset: null, domain: null },
+        annotations: { port: "入力データ", clock: null, reset: null, domain: null, cdc: null, interrupt: null, values: [] },
         location: { line: 2, column: 0 },
       },
     ];

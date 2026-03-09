@@ -25,7 +25,7 @@
 ```
 
 - `@`で始まる修飾子名は `[a-zA-Z_]+` パターン
-- 1行に1つの修飾子を記述
+- 基本は1行に1つの修飾子を記述（1行複数修飾子にも対応、後述）
 - 全修飾子は省略可能（省略時は `null`）
 - 未知の修飾子は警告を出力し処理を継続
 
@@ -37,7 +37,19 @@
 | インライン | コード行末に記述 | `input logic clk, // @clock 100MHz` |
 | ブロック | 連続コメント行 | `// @register` → `// @address 0x00` → `// @field ...` |
 
-## 3. 全50修飾子一覧
+### 1行複数修飾子
+
+1行のコメント内にスペース区切りで複数の修飾子を記述可能。既知修飾子名（KNOWN_MODIFIERS）がバウンダリとして認識され自動分割される。
+
+```
+// @port CDC入力データ @domain clk_fast @cdc async_fifo
+```
+
+- ` @既知修飾子名` パターンのみ分割対象
+- 未知の `@xxx` は分割されない（前の引数の一部）
+- 部分一致では分割しない（`@portable` ≠ `@port`）
+
+## 3. 全52修飾子一覧
 
 ### 3.1 モジュール・ファイル記述（7種）
 
@@ -60,7 +72,7 @@
 | `@clock` | `<周波数><単位> [説明]` | クロックポート | クロック指定（例: `100MHz`） |
 | `@reset` | `<極性>, <同期>` | リセットポート | リセット指定（例: `active_low, async`） |
 | `@param` | テキスト | parameter/localparam | パラメータの説明 |
-| `@width` | 整数 | port/signal | ビット幅の明示 |
+| `@width` | 整数 | port/signal/memory | ビット幅の明示（メモリブロックの場合はデータバス幅） |
 | `@range` | `<min>..<max>` | port/signal | 値の有効範囲 |
 | `@default` | 値 | port/signal | デフォルト値 |
 
@@ -81,27 +93,29 @@
 | `@timing` | `<type>: <value><unit>` | @function後 | タイミング制約 |
 | `@latency` | `<数値> <単位>` | @function後 | レイテンシ（例: `1 cycles`） |
 | `@throughput` | テキスト | @function後 | スループット |
-| `@domain` | 識別子 | port/signal/block | クロックドメイン |
+| `@domain` | 識別子 | port/signal/block/memory | クロックドメイン（メモリブロックのクロックドメイン指定を含む） |
 | `@protocol` | テキスト | module/group | 準拠プロトコル（例: `AXI4-Lite`） |
 | `@fsm` | `states: S1,S2,...; init: S1` | FSM定義 | ステートマシン定義 |
 | `@scenario` | テキスト | 動作シーケンス | シナリオ記述 |
 
-### 3.5 レジスタ記述（4種）
+### 3.5 レジスタ記述（5種）
 
 | 修飾子 | 引数 | 適用対象 | 説明 |
 |--------|------|---------|------|
 | `@register` | 識別子 | レジスタ変数 | レジスタ定義 |
 | `@address` | 16進数（`0x`形式） | register/memory | アドレスマッピング |
 | `@field` | `[bit:bit] NAME ACCESS 説明` | @register後 | フィールド定義 |
+| `@value` | `<値式> <説明>` | @port/@signal/@field後 | 値の意味記述（複数指定可）。`@enum`+`@member`と異なり型定義を伴わない |
 | `@access` | `RW\|RO\|WO\|W1C\|W1S\|RC\|RS` | register/memory | アクセス属性 |
 
-### 3.6 メモリマップ（5種）
+### 3.6 メモリマップ（6種）
 
 | 修飾子 | 引数 | 適用対象 | 説明 |
 |--------|------|---------|------|
 | `@memory` | 識別子 | メモリブロック | メモリブロック定義 |
 | `@size` | `<数値><単位>` (B/KB/MB/GB) | @memory後 | サイズ |
 | `@depth` | 整数 | @memory後 | 深さ（エントリ数） |
+| `@addr_unit` | `<整数><bit\|byte>` | @memory後 | アドレッシング粒度（1アドレスあたりのデータサイズ）（例: `8bit`, `1byte`） |
 | `@offset` | 16進数（`0x`形式） | @group後 | 相対アドレスオフセット |
 | `@endian` | `little\|big` | memory/module | エンディアン |
 
@@ -143,12 +157,14 @@
 | `@brief`, `@detail` | `@module` または `@file` |
 | `@version`, `@author` | `@module` |
 | `@license` | `@file` |
-| `@width`, `@range`, `@default` | `@port` または `@signal` |
+| `@width` | `@port` または `@signal` または `@memory` |
+| `@range`, `@default` | `@port` または `@signal` |
 | `@member` | `@enum` または `@struct` |
 | `@behavior`, `@timing`, `@latency`, `@throughput`, `@reset_domain` | `@function` |
 | `@address`, `@access` | `@register` または `@memory` |
 | `@field` | `@register` |
-| `@size`, `@depth` | `@memory` |
+| `@value` | `@port` または `@signal` または `@field` |
+| `@size`, `@depth`, `@addr_unit` | `@memory` |
 | `@endian` | `@memory` または `@module` |
 | `@offset`, `@interface` | `@group` |
 | `@cdc` | `@port` または `@signal` |

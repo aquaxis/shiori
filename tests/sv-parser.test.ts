@@ -239,4 +239,24 @@ describe("SystemVerilogパーサ: 新規修飾子", () => {
     expect(fn).toBeDefined();
     expect(fn!.annotations.reset_domain).toBe("rst_n");
   });
+
+  it("@value をレジスタフィールドから抽出する", async () => {
+    const ir = await parseSV(newSource, "new_modifiers.sv");
+    const mod = ir.modules[0];
+    const reg = mod.registers.find((r) => r.name === "TIMER_CTRL");
+    expect(reg).toBeDefined();
+    expect(reg!.fields.length).toBeGreaterThanOrEqual(2);
+
+    const enableField = reg!.fields.find((f) => f.name === "ENABLE");
+    expect(enableField).toBeDefined();
+    expect(enableField!.values).toHaveLength(2);
+    expect(enableField!.values[0]).toEqual({ value: "0", description: "タイマー停止" });
+    expect(enableField!.values[1]).toEqual({ value: "1", description: "タイマー動作中" });
+
+    const modeField = reg!.fields.find((f) => f.name === "MODE");
+    expect(modeField).toBeDefined();
+    expect(modeField!.values).toHaveLength(3);
+    expect(modeField!.values[0]).toEqual({ value: "0", description: "ワンショット" });
+    expect(modeField!.values[2]).toEqual({ value: "2", description: "PWMモード" });
+  });
 });

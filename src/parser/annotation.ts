@@ -27,10 +27,56 @@ export const KNOWN_MODIFIERS = new Set([
   // 構造化
   "group", "endgroup", "ref", "see", "todo",
   // メモリマップ拡充
-  "memory", "size", "depth", "offset", "endian",
+  "memory", "size", "depth", "offset", "endian", "addr_unit",
   // システム統合
   "interface", "cdc", "interrupt", "reset_domain",
+  // 値動作記述
+  "value",
 ]);
+
+/**
+ * 1行のテキストから複数の@修飾子を分割する
+ * KNOWN_MODIFIERSをバウンダリとして「 @known_modifier」パターンで分割
+ * @param text コメントテキスト（コメントプレフィックス除去済み）
+ * @param line 行番号
+ */
+function splitMultiAnnotations(
+  text: string,
+  line: number
+): { text: string; line: number }[] {
+  const trimmed = text.trim();
+  if (!trimmed.startsWith("@")) return [{ text: trimmed, line }];
+
+  // KNOWN_MODIFIERSに基づく分割正規表現を構築
+  // " @modifier_name" の後にスペースまたは行末が続くパターン
+  const modifiers = [...KNOWN_MODIFIERS].sort((a, b) => b.length - a.length); // 長い名前を優先
+  const modPattern = new RegExp(
+    `\\s(@(?:${modifiers.join("|")})(?=\\s|$))`,
+    "g"
+  );
+
+  // 分割位置を検出
+  const parts: { text: string; line: number }[] = [];
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+
+  while ((match = modPattern.exec(trimmed)) !== null) {
+    // マッチ位置の前までを前のアノテーションのテキストとして切り出す
+    const beforeText = trimmed.substring(lastIndex, match.index).trim();
+    if (beforeText) {
+      parts.push({ text: beforeText, line });
+    }
+    lastIndex = match.index + match[0].length - match[1].length; // @の位置から
+  }
+
+  // 最後の部分
+  const remaining = trimmed.substring(lastIndex).trim();
+  if (remaining) {
+    parts.push({ text: remaining, line });
+  }
+
+  return parts.length > 0 ? parts : [{ text: trimmed, line }];
+}
 
 /**
  * コメントテキストの配列から@修飾子を解析する
@@ -45,7 +91,13 @@ export function parseAnnotations(
 
   let currentAnnotation: Annotation | null = null;
 
-  for (const { text, line } of commentLines) {
+  // 1行複数修飾子の分割を適用
+  const expandedLines: { text: string; line: number }[] = [];
+  for (const cl of commentLines) {
+    expandedLines.push(...splitMultiAnnotations(cl.text, cl.line));
+  }
+
+  for (const { text, line } of expandedLines) {
     const trimmed = text.trim();
     const match = trimmed.match(annotationPattern);
 

@@ -55,7 +55,7 @@ function createSignal(name: string, width: string | null, annWidth: string | nul
     type: "logic",
     width,
     width_expr: width ? `[${parseInt(width) - 1}:0]` : null,
-    annotations: { signal: name, width: annWidth, range: annRange, default: null, domain: null, cdc: null },
+    annotations: { signal: name, width: annWidth, range: annRange, default: null, domain: null, cdc: null, values: [] },
     location: { line: 1, column: 0 },
   };
 }
@@ -68,7 +68,7 @@ function createPort(name: string, direction: "input" | "output" | "inout", ann: 
     width: null,
     width_expr: null,
     group: null,
-    annotations: { port: ann.port ?? null, clock: ann.clock ?? null, reset: ann.reset ?? null, domain: ann.domain ?? null, cdc: ann.cdc ?? null, interrupt: ann.interrupt ?? null },
+    annotations: { port: ann.port ?? null, clock: ann.clock ?? null, reset: ann.reset ?? null, domain: ann.domain ?? null, cdc: ann.cdc ?? null, interrupt: ann.interrupt ?? null, values: [] },
     location: { line: 1, column: 0 },
   };
 }
@@ -86,7 +86,7 @@ function createRegister(name: string, address: string | null, fields: Register["
 function createMemory(name: string, address: string | null): MemoryBlock {
   return {
     name,
-    annotations: { memory: name, address, size: null, depth: null, access: null, endian: null },
+    annotations: { memory: name, address, size: null, depth: null, width: null, addr_unit: null, access: null, endian: null, domain: null },
     bound_signal: null,
     location: { line: 1, column: 0 },
   };
@@ -285,9 +285,9 @@ describe("validator: field-overlap", () => {
     const mod = createEmptyModule("test");
     mod.registers = [
       createRegister("CTRL", "0x00", [
-        { range: "[0]", name: "EN", access: "RW", description: "有効化" },
-        { range: "[1]", name: "IRQ", access: "RW", description: "割り込み" },
-        { range: "[31:2]", name: "RESERVED", access: "RO", description: "予約" },
+        { range: "[0]", name: "EN", access: "RW", description: "有効化", values: [] },
+        { range: "[1]", name: "IRQ", access: "RW", description: "割り込み", values: [] },
+        { range: "[31:2]", name: "RESERVED", access: "RO", description: "予約", values: [] },
       ]),
     ];
     const result = validate(createMinimalIR([mod]));
@@ -299,8 +299,8 @@ describe("validator: field-overlap", () => {
     const mod = createEmptyModule("test");
     mod.registers = [
       createRegister("CTRL", "0x00", [
-        { range: "[3:0]", name: "FIELD_A", access: "RW", description: "A" },
-        { range: "[2:1]", name: "FIELD_B", access: "RW", description: "B" },
+        { range: "[3:0]", name: "FIELD_A", access: "RW", description: "A", values: [] },
+        { range: "[2:1]", name: "FIELD_B", access: "RW", description: "B", values: [] },
       ]),
     ];
     const result = validate(createMinimalIR([mod]));
@@ -314,8 +314,8 @@ describe("validator: field-overlap", () => {
     const mod = createEmptyModule("test");
     mod.registers = [
       createRegister("CTRL", "0x00", [
-        { range: "[0]", name: "EN", access: "RW", description: "有効化" },
-        { range: "[0]", name: "START", access: "RW", description: "開始" },
+        { range: "[0]", name: "EN", access: "RW", description: "有効化", values: [] },
+        { range: "[0]", name: "START", access: "RW", description: "開始", values: [] },
       ]),
     ];
     const result = validate(createMinimalIR([mod]));
@@ -327,7 +327,7 @@ describe("validator: field-overlap", () => {
     const mod = createEmptyModule("test");
     mod.registers = [
       createRegister("CTRL", "0x00", [
-        { range: "invalid", name: "BAD", access: "RW", description: "不正" },
+        { range: "invalid", name: "BAD", access: "RW", description: "不正", values: [] },
       ]),
     ];
     const result = validate(createMinimalIR([mod]));
@@ -401,7 +401,7 @@ describe("validator: missing-annotation", () => {
       type: "logic",
       width: "8",
       width_expr: "[7:0]",
-      annotations: { signal: null, width: null, range: null, default: null, domain: null },
+      annotations: { signal: null, width: null, range: null, default: null, domain: null, cdc: null, values: [] },
       location: { line: 10, column: 0 },
     }];
     const result = validate(createMinimalIR([mod]));
@@ -508,7 +508,7 @@ describe("validator: cdc-missing-domain", () => {
       type: "logic",
       width: "8",
       width_expr: "[7:0]",
-      annotations: { signal: "同期レジスタ", width: null, range: null, default: null, domain: null, cdc: "double_ff" },
+      annotations: { signal: "同期レジスタ", width: null, range: null, default: null, domain: null, cdc: "double_ff", values: [] },
       location: { line: 10, column: 0 },
     };
     mod.signals.push(sig);

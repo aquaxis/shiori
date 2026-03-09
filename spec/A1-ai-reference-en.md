@@ -25,7 +25,7 @@
 ```
 
 - Modifier names starting with `@` match `[a-zA-Z_]+` pattern
-- One modifier per line
+- Basically one modifier per line (multiple modifiers per line also supported, see below)
 - All modifiers are optional (omitted = `null`)
 - Unknown modifiers produce warnings and processing continues
 
@@ -37,7 +37,19 @@
 | Inline | End of code line | `input logic clk, // @clock 100MHz` |
 | Block | Consecutive comment lines | `// @register` → `// @address 0x00` → `// @field ...` |
 
-## 3. All 50 Modifiers
+### Multiple Modifiers Per Line
+
+Multiple modifiers can be written on a single comment line, separated by spaces. Known modifier names (KNOWN_MODIFIERS) are recognized as boundaries and automatically split.
+
+```
+// @port CDC input data @domain clk_fast @cdc async_fifo
+```
+
+- Only ` @known_modifier_name` patterns trigger splitting
+- Unknown `@xxx` are not split (treated as part of preceding argument)
+- No partial matching (`@portable` ≠ `@port`)
+
+## 3. All 52 Modifiers
 
 ### 3.1 Module/File Description (7)
 
@@ -60,7 +72,7 @@
 | `@clock` | `<freq><unit> [desc]` | Clock port | Clock specification (e.g., `100MHz`) |
 | `@reset` | `<polarity>, <sync>` | Reset port | Reset specification (e.g., `active_low, async`) |
 | `@param` | text | parameter/localparam | Parameter description |
-| `@width` | integer | port/signal | Explicit bit width |
+| `@width` | integer | port/signal/memory | Explicit bit width (data bus width for memory blocks) |
 | `@range` | `<min>..<max>` | port/signal | Valid value range |
 | `@default` | value | port/signal | Default value |
 
@@ -81,27 +93,29 @@
 | `@timing` | `<type>: <value><unit>` | After @function | Timing constraint |
 | `@latency` | `<number> <unit>` | After @function | Latency (e.g., `1 cycles`) |
 | `@throughput` | text | After @function | Throughput |
-| `@domain` | identifier | port/signal/block | Clock domain |
+| `@domain` | identifier | port/signal/block/memory | Clock domain (including memory block clock domain) |
 | `@protocol` | text | module/group | Protocol compliance (e.g., `AXI4-Lite`) |
 | `@fsm` | `states: S1,S2,...; init: S1` | FSM definition | State machine definition |
 | `@scenario` | text | Operation sequence | Scenario description |
 
-### 3.5 Register Description (4)
+### 3.5 Register Description (5)
 
 | Modifier | Argument | Target | Description |
 |----------|----------|--------|-------------|
 | `@register` | identifier | Register variable | Register definition |
 | `@address` | hex number (`0x` format) | register/memory | Address mapping |
 | `@field` | `[bit:bit] NAME ACCESS desc` | After @register | Field definition |
+| `@value` | `<value_expr> <description>` | After @port/@signal/@field | Value meaning description (multiple allowed). Unlike `@enum`+`@member`, no type definition involved |
 | `@access` | `RW\|RO\|WO\|W1C\|W1S\|RC\|RS` | register/memory | Access attribute |
 
-### 3.6 Memory Map (5)
+### 3.6 Memory Map (6)
 
 | Modifier | Argument | Target | Description |
 |----------|----------|--------|-------------|
 | `@memory` | identifier | Memory block | Memory block definition |
 | `@size` | `<number><unit>` (B/KB/MB/GB) | After @memory | Size |
 | `@depth` | integer | After @memory | Depth (entry count) |
+| `@addr_unit` | `<integer><bit\|byte>` | After @memory | Addressing granularity (data size per address) (e.g., `8bit`, `1byte`) |
 | `@offset` | hex number (`0x` format) | After @group | Relative address offset |
 | `@endian` | `little\|big` | memory/module | Endianness |
 
@@ -143,12 +157,14 @@
 | `@brief`, `@detail` | `@module` or `@file` |
 | `@version`, `@author` | `@module` |
 | `@license` | `@file` |
-| `@width`, `@range`, `@default` | `@port` or `@signal` |
+| `@width` | `@port` or `@signal` or `@memory` |
+| `@range`, `@default` | `@port` or `@signal` |
 | `@member` | `@enum` or `@struct` |
 | `@behavior`, `@timing`, `@latency`, `@throughput`, `@reset_domain` | `@function` |
 | `@address`, `@access` | `@register` or `@memory` |
 | `@field` | `@register` |
-| `@size`, `@depth` | `@memory` |
+| `@value` | `@port` or `@signal` or `@field` |
+| `@size`, `@depth`, `@addr_unit` | `@memory` |
 | `@endian` | `@memory` or `@module` |
 | `@offset`, `@interface` | `@group` |
 | `@cdc` | `@port` or `@signal` |
